@@ -8,6 +8,12 @@ import * as Tiro from "@remotion/google-fonts/TiroDevanagariSanskrit";
 import * as Inter from "@remotion/google-fonts/Inter";
 import * as Playfair from "@remotion/google-fonts/PlayfairDisplay";
 import * as Cinzel from "@remotion/google-fonts/Cinzel";
+import * as NotoJP from "@remotion/google-fonts/NotoSansJP";
+import * as NotoSC from "@remotion/google-fonts/NotoSansSC";
+import * as NotoKR from "@remotion/google-fonts/NotoSansKR";
+import * as NotoAR from "@remotion/google-fonts/NotoSansArabic";
+import * as NotoHE from "@remotion/google-fonts/NotoSansHebrew";
+import * as NotoTH from "@remotion/google-fonts/NotoSansThai";
 import type { Overlay, Props, Scene, StoryScene, Word } from "./types";
 import { wordTime } from "./words";
 
@@ -22,10 +28,17 @@ const FONTS: Record<string, () => string> = {
   Inter: () => Inter.loadFont("normal", { weights: ["600", "800"], subsets: ["latin"] }).fontFamily,
   PlayfairDisplay: () => Playfair.loadFont("normal", { weights: ["700"], subsets: ["latin"] }).fontFamily,
   Cinzel: () => Cinzel.loadFont("normal", { weights: ["700"], subsets: ["latin"] }).fontFamily,
+  NotoSansJP: () => NotoJP.loadFont("normal", { weights: ["600", "800"], subsets: ["japanese", "latin"] }).fontFamily,
+  NotoSansSC: () => NotoSC.loadFont("normal", { weights: ["600", "800"], subsets: ["chinese-simplified", "latin"] }).fontFamily,
+  NotoSansKR: () => NotoKR.loadFont("normal", { weights: ["600", "800"], subsets: ["korean", "latin"] }).fontFamily,
+  NotoSansArabic: () => NotoAR.loadFont("normal", { weights: ["600", "800"], subsets: ["arabic", "latin"] }).fontFamily,
+  NotoSansHebrew: () => NotoHE.loadFont("normal", { weights: ["600", "800"], subsets: ["hebrew", "latin"] }).fontFamily,
+  NotoSansThai: () => NotoTH.loadFont("normal", { weights: ["600", "800"], subsets: ["thai", "latin"] }).fontFamily,
 };
 const font = (name: string | undefined, fallback: string) => (FONTS[name ?? fallback] ?? FONTS[fallback])();
 
-type Theme = { body: string; display: string; accent: string; accent2: string; slug: string; capTop: number; capSize: number; grain: number; vignette: number; leak: boolean };
+type Theme = { body: string; display: string; accent: string; accent2: string; slug: string; capTop: number; capSize: number; grain: number; vignette: number; leak: boolean;
+  capGap: number; rtl: boolean; safeGuide: boolean };
 const ThemeCtx = React.createContext<Theme>(null as unknown as Theme);
 const useTheme = () => React.useContext(ThemeCtx);
 
@@ -123,7 +136,7 @@ const Grade: React.FC = () => {
 // ------------------------------------------------------------------ text
 const Captions: React.FC<{ sc: Scene }> = ({ sc }) => {
   const t = useCurrentFrame() / FPS;
-  const { body, accent, capTop, capSize } = useTheme();
+  const { body, accent, capTop, capSize, capGap, rtl } = useTheme();
   const groups: Word[][] = [];
   let cur: Word[] = [];
   sc.words.forEach((w, i) => {
@@ -138,7 +151,7 @@ const Captions: React.FC<{ sc: Scene }> = ({ sc }) => {
   const gIn = interpolate(t, [g[0].s - 0.05, g[0].s + 0.15], [0, 1], { ...clamp, easing: ez });
   return (
     <div style={{ position: "absolute", left: 70, right: 70, top: capTop, display: "flex", flexWrap: "wrap", justifyContent: "center",
-      gap: "0 22px", fontFamily: body, fontWeight: 800, fontSize: capSize, lineHeight: 1.25,
+      gap: `0 ${capGap}px`, direction: rtl ? "rtl" : "ltr", fontFamily: body, fontWeight: 800, fontSize: capSize, lineHeight: 1.25,
       transform: `translateY(${(1 - gIn) * 30}px) scale(${0.9 + gIn * 0.1})`, opacity: gIn }}>
       {g.map((w, i) => {
         const pop = interpolate(t, [w.s - 0.03, w.s + 0.12, w.s + 0.3], [0, 1, 0], clamp);
@@ -246,7 +259,8 @@ const CTA: React.FC<{ o: Extract<Overlay, { type: "cta" }>; sc: Scene }> = ({ o,
             textShadow: `0 0 40px ${accent}, 0 0 120px color-mix(in srgb, ${accent2} 80%, transparent)` }}>{o.symbol}</div>
         </div>
       </div>}
-      <div style={{ position: "absolute", top: 1480, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
+      {/* default top 1280: the button + note end ~1480, clear of the bottom ~20% (y > 1536) where platform UI sits */}
+      <div style={{ position: "absolute", top: o.top ?? 1280, left: 90, right: 150, display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
         <div style={{ transform: `scale(${b * pulse})`, opacity: b, display: "flex", alignItems: "center", gap: 18,
           background: `linear-gradient(135deg, ${accent2}, color-mix(in srgb, ${accent2} 70%, #000))`, color: "#fff", fontFamily: body, fontWeight: 800, fontSize: 66,
           padding: "18px 56px", borderRadius: 999, boxShadow: `0 0 50px color-mix(in srgb, ${accent2} 75%, transparent), 0 10px 0 rgba(0,0,0,.35)` }}>
@@ -303,6 +317,20 @@ const Progress: React.FC<{ total: number }> = ({ total }) => {
     background: `linear-gradient(90deg, ${accent2}, ${accent})`, boxShadow: `0 0 14px ${accent2}` }} />;
 };
 
+// Languages whose scripts do not put spaces between words (caption chunks are joined with no gap) / run right-to-left.
+const lang = (story: Props["story"]) => (story.language ?? "").toLowerCase().split(/[-_]/)[0];
+const NO_SPACE = new Set(["ja", "zh", "th"]);
+const RTL = new Set(["ar", "he", "fa", "ur"]);
+
+// Translucent guide for platform UI: bottom ~20% (username/caption), right-edge buttons, top bar.
+const SafeZoneGuide: React.FC = () => (
+  <AbsoluteFill style={{ pointerEvents: "none" }}>
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: H * 0.2, background: "rgba(255,0,60,.28)", borderTop: "3px dashed #ff3b6b" }} />
+    <div style={{ position: "absolute", top: 0, right: 0, width: 150, bottom: H * 0.2, background: "rgba(255,200,0,.22)", borderLeft: "3px dashed #ffc800" }} />
+    <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 220, background: "rgba(0,160,255,.18)", borderBottom: "3px dashed #00a0ff" }} />
+  </AbsoluteFill>
+);
+
 const Short: React.FC<Props> = ({ story, timeline }) => {
   const theme: Theme = {
     body: font(story.style?.bodyFont, "Inter"),
@@ -315,6 +343,9 @@ const Short: React.FC<Props> = ({ story, timeline }) => {
     grain: story.style?.grain ?? 0.11,
     vignette: story.style?.vignette ?? 0.75,
     leak: story.style?.lightLeak ?? true,
+    capGap: NO_SPACE.has(lang(story)) ? 0 : 22,
+    rtl: RTL.has(lang(story)),
+    safeGuide: story.style?.safeZoneGuide ?? false,
   };
   const total = Math.ceil(timeline.total * FPS);
   const byKey = new Map(story.scenes.map((s) => [s.key, s]));
@@ -325,7 +356,7 @@ const Short: React.FC<Props> = ({ story, timeline }) => {
   };
   return (
     <ThemeCtx.Provider value={theme}>
-      <AbsoluteFill style={{ background: "#000" }}>
+      <AbsoluteFill style={{ background: "#000", direction: theme.rtl ? "rtl" : "ltr" }}>
         {timeline.scenes.map((sc, i) => {
           const from = i === 0 ? 0 : Math.round(sc.start * FPS);
           const dur = Math.round((sc.len + (i === 0 ? sc.start : 0) + XF) * FPS);
@@ -340,6 +371,7 @@ const Short: React.FC<Props> = ({ story, timeline }) => {
         ))}
         {story.music?.style !== "off" && <Audio src={staticFile(`${story.slug}/music.wav`)} volume={story.music?.volume ?? 0.42} />}
         <Progress total={total} />
+        {theme.safeGuide && <SafeZoneGuide />}
       </AbsoluteFill>
     </ThemeCtx.Provider>
   );
