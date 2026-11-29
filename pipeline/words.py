@@ -29,6 +29,8 @@ def find_phrase_index(words: Sequence[Mapping], phrase: str) -> int:
         return -1
     norm = [norm_word(w["w"]) for w in words]
     for i in range(len(norm)):
+        if not norm[i]:
+            continue  # punctuation-only chunk (e.g. a dash) is never a phrase start
         acc = ""
         for j in range(i, len(norm)):
             acc += norm[j]

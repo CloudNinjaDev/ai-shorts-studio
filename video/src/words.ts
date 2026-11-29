@@ -20,6 +20,7 @@ export const findPhraseIndex = (scene: Scene, phrase: string): number => {
   if (!target) return -1;
   const norm = scene.words.map((w) => normWord(w.w));
   for (let i = 0; i < norm.length; i++) {
+    if (!norm[i]) continue; // punctuation-only chunk (e.g. a dash) is never a phrase start
     let acc = "";
     for (let j = i; j < norm.length; j++) {
       acc += norm[j];
