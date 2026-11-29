@@ -1,0 +1,9 @@
+.git
+.venv
+**/node_modules
+build
+out
+video/public/*
+!video/public/.gitkeep
+stories/*
+!stories/_template.json
