@@ -1,0 +1,14 @@
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+build/
+out/
+video/public/*
+!video/public/.gitkeep
+stories/*
+!stories/_template.json
+*.mp4
+*.wav
+.env

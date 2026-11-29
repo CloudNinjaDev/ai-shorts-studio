@@ -1,0 +1,63 @@
+{
+  "$schema": "../story.schema.json",
+  "slug": "example-deep-ocean",
+  "title": "Example — The Deep Ocean",
+  "language": "en",
+  "voice": { "name": "en-US-AndrewNeural", "rate": "+5%", "pitch": "-2Hz" },
+  "style": {
+    "bodyFont": "Inter",
+    "displayFont": "PlayfairDisplay",
+    "accent": "#7FDBFF",
+    "accent2": "#0074D9",
+    "captionTop": 1180,
+    "captionSize": 92,
+    "grain": 0.1,
+    "vignette": 0.75,
+    "lightLeak": false
+  },
+  "music": { "style": "ambient", "rootHz": 110, "volume": 0.4 },
+  "imageStyle": "Film still, shot on ARRI Alexa, ultra detailed, volumetric light, absolutely no text, letters or watermarks.",
+  "scenes": [
+    {
+      "key": "hook",
+      "text": "We have better maps of Mars... than of our own ocean floor.",
+      "image": "a tiny submarine with bright headlights descending into an endless pitch-black ocean abyss, faint bioluminescent particles, sense of immense scale",
+      "camera": { "from": 1.3, "to": 1.08, "panY": -30 },
+      "fx": ["dust"],
+      "captions": false,
+      "overlay": {
+        "type": "hook",
+        "badge": "DEEP OCEAN • PART 1",
+        "title": "Better maps of Mars than our ocean",
+        "highlight": "Mars",
+        "subtitle": "Here's why…",
+        "subtitleAtWord": "than"
+      }
+    },
+    {
+      "key": "depth",
+      "text": "The deepest point, the Challenger Deep, is almost eleven kilometres down.",
+      "image": "cross-section view of a deep ocean trench with light fading from turquoise at the surface to total darkness at the bottom, cinematic",
+      "camera": { "from": 1.05, "to": 1.2, "panY": 60 },
+      "fx": ["dust"],
+      "overlay": { "type": "counter", "to": 10935, "suffix": " m", "label": "Challenger Deep" }
+    },
+    {
+      "key": "life",
+      "text": "Down there live creatures that make their own light.",
+      "image": "a glowing bioluminescent anglerfish and jellyfish in the deep sea darkness, macro, photoreal",
+      "camera": { "from": 1.2, "to": 1.05, "panX": 40 },
+      "fx": ["sparkles"],
+      "impactWord": "light",
+      "overlay": { "type": "glow", "text": "Bioluminescence", "sub": "living light", "atWord": "light", "size": 110, "flash": true }
+    },
+    {
+      "key": "cta",
+      "text": "And that's just the beginning. Follow for part two!",
+      "image": "sunrise over a calm ocean horizon seen from just above the water surface, golden light, empty sky in upper third",
+      "camera": { "from": 1.25, "to": 1.05, "panY": -40 },
+      "fx": ["dust"],
+      "overlay": { "type": "cta", "button": "Follow", "note": "Part 2 coming soon →", "atWord": "Follow" }
+    }
+  ]
+}
