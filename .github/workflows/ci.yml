@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AI_SHORTS_FAKE_TTS: "1"   # silent audio + synthetic word timings: no network needed for TTS
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: video/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            pipeline/requirements.txt
+            pipeline/requirements-dev.txt
+
+      - name: Install
+        run: |
+          npm ci --prefix video --no-fund --no-audit
+          pip install -r pipeline/requirements.txt -r pipeline/requirements-dev.txt
+
+      - name: Typecheck video (tsc)
+        run: npx tsc --noEmit
+        working-directory: video
+
+      - name: Lint pipeline (ruff)
+        run: ruff check pipeline
+
+      - name: Validate stories
+        run: |
+          python pipeline/studio.py validate stories/_template.json
+          for f in examples/*.json; do python pipeline/studio.py validate "$f"; done
+
+      - name: Smoke render (placeholder images, fake TTS, 25% scale)
+        run: |
+          python pipeline/studio.py all examples/minimal.json --images placeholder --scale 0.25
+          test -s out/example-minimal.mp4
