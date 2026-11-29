@@ -1,5 +1,5 @@
 export type Word = { w: string; s: number; e: number };
-export type Scene = { key: string; start: number; len: number; words: Word[] };
+export type Scene = { key: string; start: number; len: number; words: Word[]; hash?: string; audio?: string };
 export type Timeline = { total: number; scenes: Scene[] };
 
 export type Overlay =

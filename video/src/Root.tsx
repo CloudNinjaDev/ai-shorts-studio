@@ -9,6 +9,7 @@ import * as Inter from "@remotion/google-fonts/Inter";
 import * as Playfair from "@remotion/google-fonts/PlayfairDisplay";
 import * as Cinzel from "@remotion/google-fonts/Cinzel";
 import type { Overlay, Props, Scene, StoryScene, Word } from "./types";
+import { wordTime } from "./words";
 
 export const FPS = 30, W = 1080, H = 1920;
 const XF = 0.45; // crossfade seconds between scenes
@@ -28,9 +29,6 @@ type Theme = { body: string; display: string; accent: string; accent2: string; s
 const ThemeCtx = React.createContext<Theme>(null as unknown as Theme);
 const useTheme = () => React.useContext(ThemeCtx);
 
-const norm = (s: string) => s.replace(/[!?.,।…—:;"'“”]/g, "").trim();
-const wordTime = (sc: Scene, word: string | undefined, fallback = 0) =>
-  word ? sc.words.find((w) => norm(w.w) === norm(word))?.s ?? fallback : fallback;
 
 // ------------------------------------------------------------------ particles
 const Particles: React.FC<{ seed: string; n: number; color: string; rise: number }> = ({ seed, n, color, rise }) => {
@@ -152,13 +150,15 @@ const Captions: React.FC<{ sc: Scene }> = ({ sc }) => {
   );
 };
 
-const Hook: React.FC<{ o: Extract<Overlay, { type: "hook" }>; sc: Scene }> = ({ o, sc }) => {
+// `offset` = seconds between the start of this layer and the start of the narration.
+// The hook is rendered from frame 0 (cover), so word-timed parts are shifted by it.
+const Hook: React.FC<{ o: Extract<Overlay, { type: "hook" }>; sc: Scene; offset?: number }> = ({ o, sc, offset = 0 }) => {
   const f = useCurrentFrame();
-  const t = f / FPS;
+  const t = f / FPS - offset; // narration-relative time (negative before the voice starts)
   const { body, accent, accent2 } = useTheme();
   const subAt = wordTime(sc, o.subtitleAtWord, 1.5);
   const end = sc.words[sc.words.length - 1].e;
-  const shake = t < 0.3 ? Math.sin(f * 3) * (0.3 - t) * 30 : 0;
+  const shake = f / FPS < 0.3 ? Math.sin(f * 3) * (0.3 - f / FPS) * 30 : 0;
   const [pre, post] = o.highlight && o.title.includes(o.highlight) ? o.title.split(o.highlight) : [o.title, ""];
   return (
     <div style={{ position: "absolute", top: 250, left: 50, right: 50, textAlign: "center",
@@ -216,12 +216,12 @@ const List: React.FC<{ o: Extract<Overlay, { type: "list" }>; sc: Scene }> = ({ 
 
 const Counter: React.FC<{ o: Extract<Overlay, { type: "counter" }> }> = ({ o }) => {
   const t = useCurrentFrame() / FPS;
-  const { body, accent } = useTheme();
+  const { body, accent, accent2 } = useTheme();
   const p = interpolate(t, [0.1, 1.4], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
   return (
     <div style={{ position: "absolute", top: 250, left: 0, right: 0, textAlign: "center", opacity: interpolate(t, [0, 0.3], [0, 1], clamp) }}>
       <div style={{ fontFamily: body, fontWeight: 800, fontSize: 170, color: accent, lineHeight: 1,
-        textShadow: "0 0 40px color-mix(in srgb, ${accent2} 80%, transparent), 0 8px 0 rgba(0,0,0,.5)" }}>
+        textShadow: `0 0 40px color-mix(in srgb, ${accent2} 80%, transparent), 0 8px 0 rgba(0,0,0,.5)` }}>
         {o.prefix ?? ""}{Math.round(o.to * p).toLocaleString(o.locale ?? "en-US")}{o.suffix ?? ""}</div>
       {o.label && <div style={{ fontFamily: body, fontWeight: 600, fontSize: 50, color: "#fff", textShadow: "0 0 20px #000" }}>{o.label}</div>}
     </div>
@@ -258,14 +258,14 @@ const CTA: React.FC<{ o: Extract<Overlay, { type: "cta" }>; sc: Scene }> = ({ o,
   );
 };
 
-const SceneText: React.FC<{ s: StoryScene; sc: Scene }> = ({ s, sc }) => {
+const SceneText: React.FC<{ s: StoryScene; sc: Scene; skipHook?: boolean }> = ({ s, sc, skipHook }) => {
   const t = useCurrentFrame() / FPS;
   const o = s.overlay;
   const ctaAt = o?.type === "cta" ? wordTime(sc, o.atWord, Infinity) - 0.1 : Infinity;
   const showCaptions = s.captions !== false && t < ctaAt;
   return (
     <>
-      {o?.type === "hook" && <Hook o={o} sc={sc} />}
+      {o?.type === "hook" && !skipHook && <Hook o={o} sc={sc} />}
       {o?.type === "glow" && <Glow o={o} sc={sc} />}
       {o?.type === "list" && <List o={o} sc={sc} />}
       {o?.type === "counter" && <Counter o={o} />}
@@ -278,14 +278,19 @@ const SceneText: React.FC<{ s: StoryScene; sc: Scene }> = ({ s, sc }) => {
 const SceneLayer: React.FC<{ s: StoryScene; sc: Scene; idx: number }> = ({ s, sc, idx }) => {
   const f = useCurrentFrame();
   const fadeIn = idx === 0 ? 1 : interpolate(f, [0, XF * FPS], [0, 1], clamp);
-  const flash = idx === 0 ? interpolate(f, [0, 8], [0.9, 0], clamp) : interpolate(f, [0, 3, 10], [0, 0.35, 0], clamp);
+  // no flash on scene 0 so frame 0 is a clean cover; later cuts get a soft flash
+  const flash = idx === 0 ? 0 : interpolate(f, [0, 3, 10], [0, 0.35, 0], clamp);
   return (
     <AbsoluteFill style={{ opacity: fadeIn }}>
       <SceneImage s={s} sc={sc} />
       <Fx s={s} />
       <Grade />
-      {/* scene 0 visuals start at frame 0 (cover), but its narration starts at sc.start */}
-      <Sequence from={idx === 0 ? Math.round(sc.start * FPS) : 0} layout="none"><SceneText s={s} sc={sc} /></Sequence>
+      {/* scene 0: the hook headline is visible from frame 0 (cover); its word timing is shifted by sc.start.
+          Everything else (captions, other overlays) starts with the narration. */}
+      {idx === 0 && s.overlay?.type === "hook" && <Hook o={s.overlay} sc={sc} offset={sc.start} />}
+      <Sequence from={idx === 0 ? Math.round(sc.start * FPS) : 0} layout="none">
+        <SceneText s={s} sc={sc} skipHook={idx === 0} />
+      </Sequence>
       <AbsoluteFill style={{ background: "#fff8e0", opacity: flash, mixBlendMode: "screen" }} />
     </AbsoluteFill>
   );
@@ -313,6 +318,11 @@ const Short: React.FC<Props> = ({ story, timeline }) => {
   };
   const total = Math.ceil(timeline.total * FPS);
   const byKey = new Map(story.scenes.map((s) => [s.key, s]));
+  const sceneFor = (key: string): StoryScene => {
+    const s = byKey.get(key);
+    if (!s) throw new Error(`timeline scene "${key}" is not in the story; story changed since last \`voice\`, rerun voice`);
+    return s;
+  };
   return (
     <ThemeCtx.Provider value={theme}>
       <AbsoluteFill style={{ background: "#000" }}>
@@ -320,12 +330,12 @@ const Short: React.FC<Props> = ({ story, timeline }) => {
           const from = i === 0 ? 0 : Math.round(sc.start * FPS);
           const dur = Math.round((sc.len + (i === 0 ? sc.start : 0) + XF) * FPS);
           return <Sequence key={sc.key} from={from} durationInFrames={Math.max(1, Math.min(dur, total - from))}>
-            <SceneLayer s={byKey.get(sc.key)!} sc={sc} idx={i} />
+            <SceneLayer s={sceneFor(sc.key)} sc={sc} idx={i} />
           </Sequence>;
         })}
         {timeline.scenes.map((sc) => (
           <Sequence key={`vo-${sc.key}`} from={Math.round(sc.start * FPS)}>
-            <Audio src={staticFile(`${story.slug}/vo/${sc.key}.mp3`)} />
+            <Audio src={staticFile(`${story.slug}/${sc.audio ?? `vo/${sc.key}.mp3`}`)} />
           </Sequence>
         ))}
         {story.music?.style !== "off" && <Audio src={staticFile(`${story.slug}/music.wav`)} volume={story.music?.volume ?? 0.42} />}
