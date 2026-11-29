@@ -1,0 +1,24 @@
+{
+  "$schema": "../story.schema.json",
+  "slug": "example-minimal",
+  "title": "Example: two-scene minimal story (works with --images placeholder)",
+  "language": "en",
+  "voice": { "name": "en-US-AndrewNeural" },
+  "style": { "accent": "#FFD166", "accent2": "#EF476F" },
+  "music": { "style": "ambient", "volume": 0.35 },
+  "scenes": [
+    {
+      "key": "hook",
+      "text": "This video needs no accounts and no image generator.",
+      "image": "a calm mountain lake at sunrise, mist over the water, empty sky in upper third",
+      "captions": false,
+      "overlay": { "type": "hook", "badge": "ZERO SETUP", "title": "No accounts needed", "highlight": "No", "subtitle": "Just placeholders", "subtitleAtWord": "accounts" }
+    },
+    {
+      "key": "cta",
+      "text": "Swap the placeholders for real images later. Follow for more!",
+      "image": "a hiker silhouette on a ridge at golden hour, empty sky in upper third",
+      "overlay": { "type": "cta", "button": "Follow", "atWord": "Follow" }
+    }
+  ]
+}

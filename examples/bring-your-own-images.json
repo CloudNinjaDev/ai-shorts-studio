@@ -1,0 +1,28 @@
+{
+  "$schema": "../story.schema.json",
+  "slug": "example-bring-your-own",
+  "title": "Example: bring your own images (no image prompts)",
+  "language": "en",
+  "voice": { "name": "en-US-AndrewNeural" },
+  "style": { "accent": "#7FDBFF", "accent2": "#0074D9" },
+  "music": { "style": "ambient", "volume": 0.35 },
+  "scenes": [
+    {
+      "key": "hook",
+      "text": "Put your own photos behind the narration.",
+      "captions": false,
+      "overlay": { "type": "hook", "title": "Use your own photos", "highlight": "own", "subtitle": "No AI needed", "subtitleAtWord": "photos" }
+    },
+    {
+      "key": "how",
+      "text": "Save one portrait image per scene as video/public/example-bring-your-own/img/<scene-key>.png and run images or render.",
+      "camera": { "from": 1.1, "to": 1.2 },
+      "overlay": { "type": "glow", "text": "One PNG per scene", "atWord": "portrait", "size": 100 }
+    },
+    {
+      "key": "cta",
+      "text": "No image prompt means the scene uses your file. Follow for more!",
+      "overlay": { "type": "cta", "button": "Follow", "atWord": "Follow" }
+    }
+  ]
+}

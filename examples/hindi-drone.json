@@ -1,0 +1,46 @@
+{
+  "$schema": "../story.schema.json",
+  "slug": "example-hindi-seasons",
+  "title": "Example: Hindi, drone music, list overlay",
+  "language": "hi",
+  "voice": { "name": "hi-IN-SwaraNeural", "rate": "+0%", "pitch": "+0Hz" },
+  "style": {
+    "bodyFont": "AnekDevanagari",
+    "displayFont": "TiroDevanagariSanskrit",
+    "accent": "#FFB347",
+    "accent2": "#C0392B",
+    "captionTop": 1180,
+    "captionSize": 96,
+    "grain": 0.12,
+    "vignette": 0.8
+  },
+  "music": { "style": "drone", "rootHz": 98, "volume": 0.4 },
+  "imageStyle": "Cinematic photograph, warm golden light, ultra detailed, absolutely no text, letters or watermarks.",
+  "scenes": [
+    {
+      "key": "hook",
+      "text": "क्या आप जानते हैं कि भारत में असल में छह ऋतुएँ होती हैं?",
+      "image": "wide aerial view of an Indian countryside at dawn with mist over green fields and a distant temple, empty sky in upper third",
+      "camera": { "from": 1.25, "to": 1.08, "panY": -30 },
+      "fx": ["dust"],
+      "captions": false,
+      "overlay": { "type": "hook", "badge": "भारत • ऋतुएँ", "title": "सिर्फ तीन नहीं, छह ऋतुएँ", "highlight": "छह", "subtitle": "जानिए क्यों…", "subtitleAtWord": "छह" }
+    },
+    {
+      "key": "three",
+      "text": "हम सब गर्मी, बारिश और सर्दी को जानते हैं।",
+      "image": "split-composition of three Indian landscapes: a sun-baked desert, a monsoon rain over a village, and a foggy winter morning",
+      "camera": { "from": 1.1, "to": 1.22, "panX": 40 },
+      "fx": ["embers"],
+      "overlay": { "type": "list", "items": ["गर्मी", "बारिश", "सर्दी"], "size": 90 }
+    },
+    {
+      "key": "cta",
+      "text": "बाकी तीन ऋतुएँ अगले भाग में। फॉलो करें!",
+      "image": "spring blossoms in an Indian garden at golden hour, soft bokeh, empty sky in upper third",
+      "camera": { "from": 1.2, "to": 1.05, "panY": -30 },
+      "fx": ["sparkles"],
+      "overlay": { "type": "cta", "button": "फॉलो करें", "note": "अगला भाग जल्द →", "atWord": "फॉलो" }
+    }
+  ]
+}
