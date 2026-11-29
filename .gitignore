@@ -9,6 +9,11 @@ video/public/*
 !video/public/.gitkeep
 stories/*
 !stories/_template.json
+# examples/ and docs/media/ are tracked
+!examples/
+!examples/*.json
 *.mp4
 *.wav
 .env
+!docs/media/
+!docs/media/*
