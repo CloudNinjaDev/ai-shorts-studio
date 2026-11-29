@@ -2,66 +2,364 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "AI Shorts Studio story",
   "type": "object",
-  "required": ["slug", "voice", "scenes"],
+  "required": [
+    "slug",
+    "voice",
+    "scenes"
+  ],
+  "additionalProperties": false,
   "properties": {
-    "$schema": { "type": "string" },
-    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "Folder name for assets and output file name" },
-    "title": { "type": "string" },
-    "language": { "type": "string", "description": "BCP-47 code, informational" },
+    "$schema": {
+      "type": "string"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "Folder name for assets and output file name"
+    },
+    "title": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string",
+      "description": "BCP-47 code. Also drives caption layout: ja/zh/th join words without gaps, ar/he/fa/ur render right-to-left"
+    },
     "voice": {
-      "type": "object", "required": ["name"],
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "name": { "type": "string", "description": "edge-tts voice, e.g. en-US-AndrewNeural, hi-IN-SwaraNeural, es-ES-AlvaroNeural (list: edge-tts --list-voices)" },
-        "rate": { "type": "string", "pattern": "^[+-]\\d+%$" },
-        "pitch": { "type": "string", "pattern": "^[+-]\\d+Hz$" }
+        "name": {
+          "type": "string",
+          "description": "edge-tts voice, e.g. en-US-AndrewNeural, hi-IN-SwaraNeural, es-ES-AlvaroNeural (list: edge-tts --list-voices)"
+        },
+        "rate": {
+          "type": "string",
+          "pattern": "^[+-]\\d+%$"
+        },
+        "pitch": {
+          "type": "string",
+          "pattern": "^[+-]\\d+Hz$"
+        }
       }
     },
     "style": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "bodyFont": { "enum": ["Inter", "AnekDevanagari", "PlayfairDisplay", "Cinzel", "TiroDevanagariSanskrit"] },
-        "displayFont": { "enum": ["Inter", "AnekDevanagari", "PlayfairDisplay", "Cinzel", "TiroDevanagariSanskrit"] },
-        "accent": { "type": "string", "description": "CSS color for highlights" },
-        "accent2": { "type": "string", "description": "CSS color for buttons, glows, progress bar" },
-        "captionTop": { "type": "number", "description": "Caption Y position in px (frame is 1080x1920)" },
-        "captionSize": { "type": "number" },
-        "grain": { "type": "number", "minimum": 0, "maximum": 1 },
-        "vignette": { "type": "number", "minimum": 0, "maximum": 1 },
-        "lightLeak": { "type": "boolean" }
+        "bodyFont": {
+          "enum": [
+            "Inter",
+            "AnekDevanagari",
+            "PlayfairDisplay",
+            "Cinzel",
+            "TiroDevanagariSanskrit",
+            "NotoSansJP",
+            "NotoSansSC",
+            "NotoSansKR",
+            "NotoSansArabic",
+            "NotoSansHebrew",
+            "NotoSansThai"
+          ]
+        },
+        "displayFont": {
+          "enum": [
+            "Inter",
+            "AnekDevanagari",
+            "PlayfairDisplay",
+            "Cinzel",
+            "TiroDevanagariSanskrit",
+            "NotoSansJP",
+            "NotoSansSC",
+            "NotoSansKR",
+            "NotoSansArabic",
+            "NotoSansHebrew",
+            "NotoSansThai"
+          ]
+        },
+        "accent": {
+          "type": "string",
+          "description": "CSS color for highlights (use #rrggbb if you want placeholder images to match)"
+        },
+        "accent2": {
+          "type": "string",
+          "description": "CSS color for buttons, glows, progress bar"
+        },
+        "captionTop": {
+          "type": "number",
+          "description": "Caption Y position in px (frame is 1080x1920)"
+        },
+        "captionSize": {
+          "type": "number"
+        },
+        "grain": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "vignette": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "lightLeak": {
+          "type": "boolean"
+        },
+        "safeZoneGuide": {
+          "type": "boolean",
+          "description": "Draw a translucent guide for platform UI zones (previews only; default false)"
+        }
       }
     },
     "music": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "style": { "enum": ["ambient", "drone", "none", "off"], "description": "none = SFX only, off = no music track at all" },
-        "rootHz": { "type": "number" },
-        "volume": { "type": "number", "minimum": 0, "maximum": 1 }
+        "style": {
+          "enum": [
+            "ambient",
+            "drone",
+            "none",
+            "off"
+          ],
+          "description": "none = SFX only, off = no music track at all"
+        },
+        "rootHz": {
+          "type": "number"
+        },
+        "volume": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "duck": {
+          "type": "boolean",
+          "description": "Lower the music bed under the voice (default true)"
+        }
       }
     },
-    "imageStyle": { "type": "string", "description": "Appended to every scene image prompt" },
+    "imageStyle": {
+      "type": "string",
+      "description": "Appended to every scene image prompt"
+    },
     "scenes": {
-      "type": "array", "minItems": 1,
+      "type": "array",
+      "minItems": 1,
       "items": {
-        "type": "object", "required": ["key", "text"],
+        "type": "object",
+        "required": [
+          "key",
+          "text"
+        ],
+        "additionalProperties": false,
         "properties": {
-          "key": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
-          "text": { "type": "string", "description": "Narration for this scene" },
-          "image": { "type": "string", "description": "Image prompt (or drop your own <key>.png in video/public/<slug>/img/)" },
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]+$"
+          },
+          "text": {
+            "type": "string",
+            "description": "Narration for this scene"
+          },
+          "image": {
+            "type": "string",
+            "description": "Image prompt (or drop your own <key>.png in video/public/<slug>/img/)"
+          },
           "camera": {
             "type": "object",
+            "additionalProperties": false,
             "properties": {
-              "from": { "type": "number" }, "to": { "type": "number" },
-              "panX": { "type": "number" }, "panY": { "type": "number" }, "origin": { "type": "string" }
+              "from": {
+                "type": "number"
+              },
+              "to": {
+                "type": "number"
+              },
+              "panX": {
+                "type": "number"
+              },
+              "panY": {
+                "type": "number"
+              },
+              "origin": {
+                "type": "string"
+              }
             }
           },
-          "fx": { "type": "array", "items": { "enum": ["fire", "embers", "dust", "stars", "sparkles", "snow"] } },
-          "captions": { "type": "boolean" },
-          "impactWord": { "type": "string", "description": "Word that triggers a big boom + bell" },
-          "overlay": {
-            "type": "object", "required": ["type"],
-            "properties": {
-              "type": { "enum": ["hook", "glow", "list", "counter", "cta"] }
+          "fx": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "fire",
+                "embers",
+                "dust",
+                "stars",
+                "sparkles",
+                "snow"
+              ]
             }
+          },
+          "captions": {
+            "type": "boolean"
+          },
+          "impactWord": {
+            "type": "string",
+            "description": "Word or phrase that triggers a big boom + bell (case-insensitive)"
+          },
+          "overlay": {
+            "oneOf": [
+              {
+                "type": "object",
+                "description": "Frame-0 headline (cover)",
+                "required": [
+                  "type",
+                  "title"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "const": "hook"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "highlight": {
+                    "type": "string"
+                  },
+                  "badge": {
+                    "type": "string"
+                  },
+                  "subtitle": {
+                    "type": "string"
+                  },
+                  "subtitleAtWord": {
+                    "type": "string"
+                  },
+                  "size": {
+                    "type": "number"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "description": "Big reveal text",
+                "required": [
+                  "type",
+                  "text"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "const": "glow"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "sub": {
+                    "type": "string"
+                  },
+                  "atWord": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "number"
+                  },
+                  "size": {
+                    "type": "number"
+                  },
+                  "top": {
+                    "type": "number"
+                  },
+                  "flash": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "description": "Items appear as each is spoken (items must be spoken words)",
+                "required": [
+                  "type",
+                  "items"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "const": "list"
+                  },
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "size": {
+                    "type": "number"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "description": "Animated number",
+                "required": [
+                  "type",
+                  "to"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "const": "counter"
+                  },
+                  "to": {
+                    "type": "number"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "prefix": {
+                    "type": "string"
+                  },
+                  "suffix": {
+                    "type": "string"
+                  },
+                  "locale": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "description": "Follow button",
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "const": "cta"
+                  },
+                  "button": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "symbol": {
+                    "type": "string"
+                  },
+                  "atWord": {
+                    "type": "string"
+                  },
+                  "top": {
+                    "type": "number",
+                    "description": "Y of the button in px (default 1280; keep above ~1536 to clear platform UI)"
+                  }
+                }
+              }
+            ]
           }
         }
       }

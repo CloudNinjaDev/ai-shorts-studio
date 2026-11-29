@@ -7,7 +7,7 @@ export type Overlay =
   | { type: "glow"; text: string; sub?: string; atWord?: string; at?: number; size?: number; top?: number; flash?: boolean }
   | { type: "list"; items: string[]; size?: number }
   | { type: "counter"; to: number; label?: string; prefix?: string; suffix?: string; locale?: string }
-  | { type: "cta"; button?: string; note?: string; symbol?: string; atWord?: string };
+  | { type: "cta"; button?: string; note?: string; symbol?: string; atWord?: string; top?: number };
 
 export type Fx = "fire" | "embers" | "dust" | "stars" | "sparkles" | "snow";
 
@@ -30,8 +30,9 @@ export type Story = {
   style?: {
     bodyFont?: string; displayFont?: string; accent?: string; accent2?: string;
     captionTop?: number; captionSize?: number; grain?: number; vignette?: number; lightLeak?: boolean;
+    safeZoneGuide?: boolean;
   };
-  music?: { style?: "ambient" | "drone" | "none" | "off"; rootHz?: number; volume?: number };
+  music?: { style?: "ambient" | "drone" | "none" | "off"; rootHz?: number; volume?: number; duck?: boolean };
   imageStyle?: string;
   scenes: StoryScene[];
 };
